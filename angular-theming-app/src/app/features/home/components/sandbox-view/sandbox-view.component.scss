@@ -1,7 +1,43 @@
 .canvas-section {
-  scroll-margin-top: calc(var(--app-navbar-offset, 64px) + var(--sandbox-nav-offset, 0px) + 24px);
+  scroll-margin-top: calc(var(--app-navbar-offset, 64px) + 24px);
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .section-meta {
+    flex: 1;
+    min-width: 0;
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 6px;
+      color: var(--mat-sys-on-background);
+    }
+
+    .section-desc {
+      font-size: 0.9rem;
+      color: var(--mat-sys-on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+  }
+
+  .section-action {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .section-divider {
-  margin: 48px 0;
+  margin: 3rem 0;
 }

@@ -15,10 +15,10 @@ import { MobileFrameLayoutComponent } from '../components/layouts/mobile-frame-l
 import { MobileRotateActionComponent } from '../components/layouts/mobile-frame-layout/mobile-rotate-action/mobile-rotate-action.component';
 import { TableLayoutComponent } from '../components/layouts/table-layout/table-layout.component';
 
-import { SandboxSection } from '../models/sandbox.model';
+import { SandboxSection, SandboxViewMode } from '../models/sandbox.model';
 
 export const ELEMENT_SECTIONS: SandboxSection[] = [
-  { id: 'palletes', title: 'Palettes', component: PaletteStripComponent },
+  { id: 'palettes', title: 'Palettes', component: PaletteStripComponent },
   { id: 'actions', title: 'Actions', component: ActionsSectionComponent },
   { id: 'inputs', title: 'Inputs & Forms', component: InputsSectionComponent },
   {
@@ -76,3 +76,8 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
     hideOnMobile: true,
   },
 ];
+
+export const SECTIONS_BY_MODE: Record<SandboxViewMode, SandboxSection[]> = {
+  elements: ELEMENT_SECTIONS,
+  layouts: LAYOUT_SECTIONS,
+};
