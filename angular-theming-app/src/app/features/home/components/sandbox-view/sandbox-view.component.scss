@@ -1,0 +1,7 @@
+.canvas-section {
+  scroll-margin-top: calc(var(--app-navbar-offset, 64px) + var(--sandbox-nav-offset, 0px) + 24px);
+}
+
+.section-divider {
+  margin: 48px 0;
+}

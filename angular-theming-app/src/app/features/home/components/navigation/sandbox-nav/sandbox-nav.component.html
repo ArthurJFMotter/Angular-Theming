@@ -2,6 +2,7 @@
   <h3>Theming Lab</h3>
   <mat-button-toggle-group
     class="view-toggle"
+    aria-label="Sandbox view"
     [value]="viewMode"
     (change)="onModeChange($event.value)"
   >
@@ -10,13 +11,15 @@
   </mat-button-toggle-group>
 </div>
 
-<div class="spy-menu">
+<nav class="spy-menu" aria-label="Sandbox sections">
   @for (section of sections; track section.id) {
     <button
+      type="button"
       [class.active]="activeSectionId === section.id"
+      [attr.aria-current]="activeSectionId === section.id ? 'location' : null"
       (click)="scrollToSection(section.id)"
     >
       {{ section.title }}
     </button>
   }
-</div>
+</nav>

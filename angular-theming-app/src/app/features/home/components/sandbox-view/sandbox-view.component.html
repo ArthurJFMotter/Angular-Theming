@@ -1,0 +1,29 @@
+@for (section of sections(); track section.id; let last = $last) {
+  <section
+    [id]="section.id"
+    #spyTarget
+    class="canvas-section"
+    [attr.aria-labelledby]="section.id + '-title'"
+  >
+    <div class="section-header-row">
+      <div class="section-meta">
+        <h2 class="section-title" [id]="section.id + '-title'">{{ section.title }}</h2>
+        @if (section.description) {
+          <p class="section-desc">{{ section.description }}</p>
+        }
+      </div>
+
+      @if (section.actionTemplate) {
+        <div class="section-action">
+          <ng-container *ngComponentOutlet="section.actionTemplate"></ng-container>
+        </div>
+      }
+    </div>
+
+    <ng-container *ngComponentOutlet="section.component"></ng-container>
+  </section>
+
+  @if (!last) {
+    <mat-divider class="section-divider"></mat-divider>
+  }
+}

@@ -8,18 +8,11 @@
   >
   </app-sandbox-nav>
 
-  <!-- DYNAMIC CANVAS -->
+  <!-- DYNAMIC CANVAS: one view for both modes, fed the same filtered list as the nav -->
   <main class="canvas">
-    @if (viewMode() === "elements") {
-      <app-elements-view
-        [sections]="elements"
-        (sectionScrolled)="activeSectionId.set($event)"
-      ></app-elements-view>
-    } @else {
-      <app-layouts-view
-        [sections]="layouts"
-        (sectionScrolled)="activeSectionId.set($event)"
-      ></app-layouts-view>
-    }
+    <app-sandbox-view
+      [sections]="currentSections()"
+      (sectionScrolled)="activeSectionId.set($event)"
+    ></app-sandbox-view>
   </main>
 </div>
