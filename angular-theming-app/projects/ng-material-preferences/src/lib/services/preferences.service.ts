@@ -5,6 +5,7 @@ import {
   computed,
   signal,
   isDevMode,
+  inject,
 } from '@angular/core';
 import {
   PreferencesState,
@@ -36,6 +37,7 @@ import {
   PREFERENCES_MIGRATION_TOKEN,
   PreferencesMigrationFn,
 } from '../storage/preferences-migration.token';
+import { MediaQueryService } from './media-query.service';
 
 @Injectable({ providedIn: 'root' })
 export class PreferencesService {
@@ -293,6 +295,16 @@ export class PreferencesService {
   get motionScale() {
     return this.layout?.motionScale ?? this.fbMotionScale;
   }
+
+  private readonly mediaQuery = inject(MediaQueryService);
+
+  // -- Motion Proxies --
+  /** 'instant' when Motion is Off or the OS asks for reduced motion, otherwise 'smooth'. */
+  readonly scrollBehavior = computed<'smooth' | 'instant'>(() =>
+    this.motionScale() === 0 || this.mediaQuery.prefersReducedMotion()
+      ? 'instant'
+      : 'smooth',
+  );
 
   setShapeScale(v: number) {
     this.layout?.setShapeScale(v);

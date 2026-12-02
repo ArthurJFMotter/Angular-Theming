@@ -19,6 +19,7 @@
 /// still fire for any code that waits on them.
 
 @mixin kill-motion() {
+  scroll-behavior: auto !important;
   transition-duration: 0.001ms !important;
   transition-delay: 0s !important;
   animation-duration: 0.001ms !important;
@@ -29,8 +30,6 @@
 @mixin apply-motion() {
   // In-page components
   html[data-theme-motion='off'] {
-    scroll-behavior: auto !important;
-
     &,
     *,
     *::before,

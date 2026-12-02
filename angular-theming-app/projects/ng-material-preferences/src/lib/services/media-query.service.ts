@@ -5,6 +5,7 @@ import { isPlatformBrowser } from '@angular/common';
 export class MediaQueryService {
   readonly prefersDark = signal<boolean>(false);
   readonly prefersHighContrast = signal<boolean>(false);
+  readonly prefersReducedMotion = signal<boolean>(false);
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {
     if (isPlatformBrowser(this.platformId)) {
@@ -23,6 +24,12 @@ export class MediaQueryService {
     this.prefersHighContrast.set(contrastQuery.matches);
     contrastQuery.addEventListener('change', (e) =>
       this.prefersHighContrast.set(e.matches),
+    );
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.prefersReducedMotion.set(motionQuery.matches);
+    motionQuery.addEventListener('change', (e) =>
+      this.prefersReducedMotion.set(e.matches),
     );
   }
 }

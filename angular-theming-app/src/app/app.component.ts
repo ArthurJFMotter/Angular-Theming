@@ -1,5 +1,4 @@
-import { Component, HostBinding, inject, SecurityContext } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostBinding, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import { PreferencesService } from 'ng-material-preferences';
@@ -7,17 +6,18 @@ import { AppUiStateService } from './core/services/app-ui-state.service';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
 import { PreferencesSideDrawerComponent } from './shared/components/preferences-side-drawer/preferences-side-drawer.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
+import { ScrollContainerDirective } from './core/directives/scroll-container.directive';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule,
     RouterOutlet,
     MatSidenavModule,
     FooterComponent,
     NavbarComponent,
-    PreferencesSideDrawerComponent
+    PreferencesSideDrawerComponent,
+    ScrollContainerDirective
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'

@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { PreferencesService } from 'ng-material-preferences';
 import { ModalService } from './modal.service';
 import { DrawerConfig } from '../models/drawer.model';
+import { ScrollService } from './scroll.service';
 
 export type WidgetMode = 'fab' | 'drawer' | 'none';
 
@@ -12,6 +13,7 @@ export class AppUiStateService {
   private prefs = inject(PreferencesService);
   private modals = inject(ModalService);
   private breakpointObserver = inject(BreakpointObserver);
+  private scroll = inject(ScrollService);
 
   // --- PERSISTED STATE ---
   readonly widgetMode = signal<WidgetMode>('fab');
@@ -98,10 +100,7 @@ export class AppUiStateService {
             hasBackdrop: true,
           });
 
-          window.scrollTo({
-            top: 0,
-            behavior: this.prefs.motionScale() === 0 ? 'instant' : 'smooth',
-          });
+          this.scroll.toTop();
         }
       });
   }

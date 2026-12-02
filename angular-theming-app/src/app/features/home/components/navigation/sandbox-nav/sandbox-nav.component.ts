@@ -1,17 +1,8 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  inject,
-} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { SandboxViewMode, SandboxSection } from '../../../models/sandbox.model';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
+import { SandboxViewMode, SandboxSection } from '../../../models/sandbox.model';
 
 @Component({
   selector: 'app-sandbox-nav',
@@ -20,48 +11,37 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './sandbox-nav.component.html',
   styleUrl: './sandbox-nav.component.scss',
 })
-export class SandboxNavComponent implements OnChanges {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
+export class SandboxNavComponent {
   @Input({ required: true }) viewMode!: SandboxViewMode;
   @Input({ required: true }) sections: SandboxSection[] = [];
   @Input({ required: true }) activeSectionId!: string;
 
   @Output() viewModeChange = new EventEmitter<SandboxViewMode>();
+  @Output() sectionSelected = new EventEmitter<string>();
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['activeSectionId'] || changes['sections']) {
-      queueMicrotask(() => this.centerActivePill());
-    }
-  }
-
-  private centerActivePill(): void {
-    const menu =
-      this.host.nativeElement.querySelector<HTMLElement>('.spy-menu');
-    const active = menu?.querySelector<HTMLElement>('.active');
-    if (!menu || !active) return;
-
-    // Only touch the menu if it actually overflows horizontally
-    if (menu.scrollWidth <= menu.clientWidth) return;
-
-    const target =
-      active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
-
-    menu.scrollTo({ left: target, behavior: 'smooth' });
-  }
+  private pendingId: string | null = null;
 
   onModeChange(mode: SandboxViewMode) {
     this.viewModeChange.emit(mode);
   }
 
+  /** Desktop list: report the choice right away. */
   scrollToSection(id: string) {
-    // No explicit `behavior`: the page's CSS `scroll-behavior` decides. With
-    // `html { scroll-behavior: smooth }` that is smooth, and the library resets it to
-    // `auto` when Motion is Off; the reduced-motion media query below does the same.
-    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    this.sectionSelected.emit(id);
+  }
+
+  /** Mobile menu: remember the choice and report it once the menu has closed. */
+  chooseFromMenu(id: string) {
+    this.pendingId = id;
+  }
+
+  onMenuClosed() {
+    const id = this.pendingId;
+    this.pendingId = null;
+    if (id) requestAnimationFrame(() => this.sectionSelected.emit(id));
   }
 
   get activeSection() {
-  return this.sections.find((s) => s.id === this.activeSectionId);
-}
+    return this.sections.find((s) => s.id === this.activeSectionId);
+  }
 }

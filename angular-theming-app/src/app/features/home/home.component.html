@@ -5,6 +5,7 @@
     (viewModeChange)="switchMode($event)"
     [sections]="currentSections()"
     [activeSectionId]="activeSectionId()"
+    (sectionSelected)="onSectionSelected($event)"
   >
   </app-sandbox-nav>
 
@@ -12,7 +13,7 @@
   <main class="canvas">
     <app-sandbox-view
       [sections]="currentSections()"
-      (sectionScrolled)="activeSectionId.set($event)"
+      (sectionScrolled)="onSectionScrolled($event)"
     ></app-sandbox-view>
   </main>
 </div>

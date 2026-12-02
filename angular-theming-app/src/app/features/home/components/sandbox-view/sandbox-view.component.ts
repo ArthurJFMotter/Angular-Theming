@@ -11,11 +11,8 @@ import {
 import { NgComponentOutlet } from '@angular/common';
 import { MatDividerModule } from '@angular/material/divider';
 import { SandboxSection } from '../../models/sandbox.model';
+import { ScrollService } from '../../../../core/services/scroll.service';
 
-/**
- * Renders a list of sandbox sections and reports which one is in view.
- * Used for both the Elements and the Layouts views.
- */
 @Component({
   selector: 'app-sandbox-view',
   standalone: true,
@@ -30,58 +27,14 @@ export class SandboxViewComponent {
   private readonly targets = viewChildren<ElementRef<HTMLElement>>('spyTarget');
   private readonly intersecting = new Set<string>();
   private atBottom = false;
-  private lastEmitted: string | null = null;
 
-  private readonly observer =
-    typeof IntersectionObserver === 'undefined'
-      ? null
-      : new IntersectionObserver((entries) => this.onIntersect(entries), {
-          rootMargin: '-10% 0px -70% 0px',
-        });
-
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
-  constructor() {
-    effect(() => {
-      const elements = this.targets().map((t) => t.nativeElement);
-      this.observer?.disconnect();
-      this.intersecting.clear();
-      this.lastEmitted = null; // the parent may have reset the active id (mode switch)
-      elements.forEach((el) => this.observer?.observe(el));
-    });
-
-    const onScroll = (event: Event) => {
-      const target = event.target;
-      const scroller =
-        target === document
-          ? document.scrollingElement
-          : target instanceof HTMLElement &&
-              target.contains(this.host.nativeElement)
-            ? target
-            : null; // some unrelated inner scroller (select panel, code block...)
-      if (!scroller) return;
-
-      const scrollable = scroller.scrollHeight > scroller.clientHeight + 1;
-      const bottom =
-        scrollable &&
-        Math.ceil(scroller.scrollTop + scroller.clientHeight) >=
-          scroller.scrollHeight - 2;
-
-      if (bottom !== this.atBottom) {
-        this.atBottom = bottom;
-        this.emitActive();
-      }
-    };
-
-    document.addEventListener('scroll', onScroll, {
-      capture: true,
-      passive: true,
-    });
-
-    inject(DestroyRef).onDestroy(() => {
-      this.observer?.disconnect();
-      document.removeEventListener('scroll', onScroll, { capture: true });
-    });
+  private emitActive(entered?: string): void {
+    const list = this.sections();
+    if (!list.length) return;
+    const id = this.atBottom
+      ? list[list.length - 1].id
+      : (entered ?? list.find((s) => this.intersecting.has(s.id))?.id);
+    if (id) this.sectionScrolled.emit(id);
   }
 
   private onIntersect(entries: IntersectionObserverEntry[]): void {
@@ -95,17 +48,42 @@ export class SandboxViewComponent {
     this.emitActive(entered.at(-1));
   }
 
-  private emitActive(entered?: string): void {
-    const list = this.sections();
-    if (!list.length) return;
+  private readonly observer =
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver((entries) => this.onIntersect(entries), {
+          rootMargin: '-10% 0px -70% 0px',
+        });
 
-    const id = this.atBottom
-      ? list[list.length - 1].id // bottom of the page always wins
-      : (entered ?? list.find((s) => this.intersecting.has(s.id))?.id);
+  private readonly scroll = inject(ScrollService);
 
-    if (id && id !== this.lastEmitted) {
-      this.lastEmitted = id;
-      this.sectionScrolled.emit(id);
-    }
+  constructor() {
+    effect(() => {
+      const elements = this.targets().map((t) => t.nativeElement);
+      this.observer?.disconnect();
+      this.intersecting.clear();
+      elements.forEach((el) => this.observer?.observe(el));
+    });
+
+    effect((onCleanup) => {
+      const container = this.scroll.container();
+      if (!container) return;
+
+      const onScroll = () => {
+        const scrollable = container.scrollHeight > container.clientHeight + 1;
+        const bottom =
+          scrollable &&
+          Math.ceil(container.scrollTop + container.clientHeight) >=
+            container.scrollHeight - 2;
+        if (bottom !== this.atBottom) {
+          this.atBottom = bottom;
+          this.emitActive();
+        }
+      };
+      container.addEventListener('scroll', onScroll, { passive: true });
+      onCleanup(() => container.removeEventListener('scroll', onScroll));
+    });
+
+    inject(DestroyRef).onDestroy(() => this.observer?.disconnect());
   }
 }
