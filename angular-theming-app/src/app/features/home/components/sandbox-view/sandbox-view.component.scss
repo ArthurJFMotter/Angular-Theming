@@ -1,5 +1,7 @@
 .canvas-section {
-  scroll-margin-top: calc(var(--app-navbar-offset, 64px) + 24px);
+  scroll-margin-top: calc(
+    var(--app-navbar-offset, 64px) + var(--sandbox-nav-offset, 0px) + 24px
+  );
 }
 
 .section-header-row {

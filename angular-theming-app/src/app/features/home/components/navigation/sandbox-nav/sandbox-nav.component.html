@@ -23,3 +23,28 @@
     </button>
   }
 </nav>
+
+<!-- sandbox-nav.component.html: keep .nav-header and the desktop <nav class="spy-menu"> as they are, then add: -->
+<button
+  type="button"
+  class="spy-trigger"
+  aria-label="Jump to section"
+  [matMenuTriggerFor]="sectionMenu"
+>
+  <span class="spy-trigger-label">{{ activeSection?.shortTitle ?? activeSection?.title }}</span>
+  <mat-icon aria-hidden="true">expand_more</mat-icon>
+</button>
+
+<mat-menu #sectionMenu="matMenu">
+  @for (section of sections; track section.id) {
+    <button
+      mat-menu-item
+      type="button"
+      [attr.aria-current]="activeSectionId === section.id ? 'location' : null"
+      (click)="scrollToSection(section.id)"
+    >
+      <mat-icon aria-hidden="true">{{ activeSection?.id === section.id ? 'check' : '' }}</mat-icon>
+      {{ section.title }}
+    </button>
+  }
+</mat-menu>

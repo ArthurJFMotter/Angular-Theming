@@ -20,10 +20,16 @@ import { SandboxSection, SandboxViewMode } from '../models/sandbox.model';
 export const ELEMENT_SECTIONS: SandboxSection[] = [
   { id: 'palettes', title: 'Palettes', component: PaletteStripComponent },
   { id: 'actions', title: 'Actions', component: ActionsSectionComponent },
-  { id: 'inputs', title: 'Inputs & Forms', component: InputsSectionComponent },
+  {
+    id: 'inputs',
+    title: 'Inputs & Forms',
+    shortTitle: 'Forms',
+    component: InputsSectionComponent,
+  },
   {
     id: 'surfaces',
     title: 'Surfaces & Containers',
+    shortTitle: 'Surfaces',
     component: SurfacesSectionComponent,
   },
   { id: 'overlays', title: 'Overlays', component: OverlaysSectionComponent },
@@ -33,6 +39,7 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
   {
     id: 'dashboard',
     title: 'Analytics Dashboard',
+    shortTitle: 'Dashboard',
     description:
       'Tests tertiary usage, token mapping to charts, and data density.',
     component: DashboardLayoutComponent,
@@ -40,6 +47,7 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
   {
     id: 'table',
     title: 'Data Table View',
+    shortTitle: 'Table',
     description:
       'Tests dense list structures, hover states, and pagination scales.',
     component: TableLayoutComponent,
@@ -47,6 +55,7 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
   {
     id: 'checkout',
     title: 'Checkout Wizard',
+    shortTitle: 'Checkout',
     description:
       'Tests Stepper integration, multi-stage form validation, and layout wrapping.',
     component: CheckoutLayoutComponent,
@@ -54,6 +63,7 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
   {
     id: 'docs',
     title: 'Documentation Browser',
+    shortTitle: 'Docs',
     description:
       'Tests nested MatTree integration, deep typography hierarchies, and surface contrasts.',
     component: DocsLayoutComponent,
@@ -62,6 +72,7 @@ export const LAYOUT_SECTIONS: SandboxSection[] = [
   {
     id: 'kanban',
     title: 'Kanban Project Board',
+    shortTitle: 'Kanban',
     description: 'Tests surface hierarchy, elevation, and card corner radii.',
     component: KanbanLayoutComponent,
     actionTemplate: KanbanActionsComponent,

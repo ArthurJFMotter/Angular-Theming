@@ -76,6 +76,10 @@
     }
   }
 
+  .spy-trigger {
+    display: none;
+  }
+
   @media (max-width: 900px) {
     z-index: 90;
     width: 100%;
@@ -96,7 +100,7 @@
       flex: 0 0 auto;
 
       h3 {
-        display: none; /* Hide title to save space */
+        display: none;
       }
 
       .view-toggle {
@@ -105,29 +109,36 @@
     }
 
     .spy-menu {
-      flex: 1 1 auto;
-      flex-direction: row;
+      display: none;
+    }
+
+    .spy-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex: 0 1 220px;
       min-width: 0;
-      position: relative;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
+      height: var(--mat-button-toggle-height, 40px);
+      padding: 0 8px 0 16px;
+      border: none;
+      border-radius: var(--mat-sys-corner-full);
+      background: var(--mat-sys-secondary-container);
+      color: var(--mat-sys-on-secondary-container);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
 
-      /* Fade out effect on the right edge */
-      -webkit-mask-image: linear-gradient(
-        to right,
-        black 85%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(to right, black 85%, transparent 100%);
+      &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+      }
 
-      padding-right: 24px;
-      margin: 0;
-
-      button {
+      .spy-trigger-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
-        flex: 0 0 auto;
-        padding: 8px 16px;
       }
     }
   }

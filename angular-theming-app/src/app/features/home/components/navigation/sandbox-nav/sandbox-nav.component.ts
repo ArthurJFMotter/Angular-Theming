@@ -10,11 +10,13 @@ import {
 } from '@angular/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { SandboxViewMode, SandboxSection } from '../../../models/sandbox.model';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-sandbox-nav',
   standalone: true,
-  imports: [MatButtonToggleModule],
+  imports: [MatButtonToggleModule, MatMenuModule, MatIconModule],
   templateUrl: './sandbox-nav.component.html',
   styleUrl: './sandbox-nav.component.scss',
 })
@@ -58,4 +60,8 @@ export class SandboxNavComponent implements OnChanges {
     // `auto` when Motion is Off; the reduced-motion media query below does the same.
     document.getElementById(id)?.scrollIntoView({ block: 'start' });
   }
+
+  get activeSection() {
+  return this.sections.find((s) => s.id === this.activeSectionId);
+}
 }
