@@ -7,7 +7,9 @@
     .mat-drawer-transition .mat-sidenav,
     .mat-drawer-transition .mat-sidenav-content,
     .mat-drawer-transition .mat-drawer-backdrop {
-      transition-duration: calc(400ms * var(--theme-motion-scale, 1) + 1ms) !important;
+      transition-duration: calc(
+        400ms * var(--theme-motion-scale, 1) + 1ms
+      ) !important;
     }
   }
 }
@@ -22,6 +24,10 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.main-content {
+  scrollbar-gutter: stable;
 }
 
 .settings-drawer {

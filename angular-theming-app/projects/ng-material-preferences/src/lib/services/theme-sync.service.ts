@@ -1,4 +1,11 @@
-import { Injectable, Inject, Optional, effect, inject } from '@angular/core';
+import {
+  Injectable,
+  Inject,
+  Optional,
+  effect,
+  inject,
+  isDevMode,
+} from '@angular/core';
 import { PreferencesService } from './preferences.service';
 import { DomService } from './dom.service';
 import { SnackbarRoleStylesService } from './snackbar-role-styles.service';
@@ -27,9 +34,12 @@ export class ThemeSyncService {
 
   private initialize(): void {
     const savedState = this.storage?.load();
+
     if (savedState) {
       this.prefs.patchState(savedState);
     }
+
+    if (isDevMode()) this.dom.assertShapedScrollbars();
 
     effect(() => {
       const state = this.prefs.preferences();

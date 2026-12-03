@@ -48,6 +48,7 @@ describe('ThemeSyncService', () => {
       removeAttribute: jasmine.createSpy(),
       setColorScheme: jasmine.createSpy(),
       applyTokens: jasmine.createSpy(),
+      assertShapedScrollbars: jasmine.createSpy(),
     };
 
     // Create a stable reference for the classList mock
@@ -131,5 +132,10 @@ describe('ThemeSyncService', () => {
       'data-theme-contrast',
       'high',
     );
+  });
+
+  it('runs the dev-mode scrollbar guard once on init', () => {
+    fixture.detectChanges();
+    expect(mockDom.assertShapedScrollbars).toHaveBeenCalledTimes(1);
   });
 });

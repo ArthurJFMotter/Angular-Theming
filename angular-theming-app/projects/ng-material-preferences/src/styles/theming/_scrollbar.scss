@@ -1,0 +1,129 @@
+/// Themed scrollbars (opt-in).
+///
+/// $shaped: false  → standard `scrollbar-color` / `scrollbar-width` (native shape, OS behavior)
+/// $shaped: true   → the thumb follows the corner-radius control.
+///                   Chromium/Safari draw it via ::-webkit-scrollbar; Firefox (no support
+///                   for that pseudo-element) gets the standard version.
+///
+/// Tokens (override anywhere):
+///   --theme-scrollbar-thumb   thumb color                (default: outline-variant)
+///   --theme-scrollbar-shape   thumb radius, shaped only  (default: corner-extra-large,
+///                             the same curve as buttons and chips)
+///   --theme-scrollbar-size    track width, shaped only   (default: 12px)
+///   --theme-scrollbar-inset   gap around the thumb       (default: 3px)
+///
+/// Include ONCE per stylesheet. Mixing the standard and shaped variants makes Chromium
+/// ignore the shaped rules; this mixin fails the build if that happens.
+
+// Which variant this compilation emitted: null | 'standard' | 'shaped'
+$-emitted: null;
+
+@mixin _standard() {
+  :root {
+    scrollbar-color: var(--theme-scrollbar-thumb) transparent;
+  }
+  * {
+    scrollbar-width: var(
+      --theme-scrollbar-width,
+      auto
+    ); // not inherited, hence `*`
+  }
+  @media (forced-colors: active) {
+    :root {
+      scrollbar-color: auto;
+    }
+  }
+}
+
+@mixin apply-scrollbars($shaped: false) {
+  $mode: "standard";
+  @if $shaped {
+    $mode: "shaped";
+  }
+
+  @if $-emitted == $mode {
+    // Harmless but wasteful: skip instead of duplicating the CSS.
+    @warn "apply-scrollbars() was already emitted as '#{$mode}' in this stylesheet; skipping the duplicate.";
+  } @else if $-emitted {
+    @error "Scrollbar styles were already emitted as '#{$-emitted}' and '#{$mode}' was requested. "
+      + "Chromium ignores ::-webkit-scrollbar wherever scrollbar-color/scrollbar-width is set, "
+      + "so the variants cannot be combined. Include setup-theming() once with a single $scrollbars value.";
+  } @else {
+    $-emitted: $mode !global;
+
+    // Marker for the dev-mode runtime check below.
+    :root {
+      --theme-scrollbar-mode: #{$mode};
+    }
+
+    @include _emit-scrollbars($shaped);
+  }
+}
+
+@mixin _emit-scrollbars($shaped) {
+  :root {
+    --theme-scrollbar-thumb: var(--mat-sys-outline-variant);
+  }
+
+  // Stronger thumb for users who ask for more contrast (in-app or OS).
+  :root[data-theme-contrast="high"] {
+    --theme-scrollbar-thumb: var(--mat-sys-outline);
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --theme-scrollbar-thumb: var(--mat-sys-outline);
+    }
+  }
+
+  // Compact densities (-2 and tighter) get the thin scrollbar.
+  html[data-theme-density]:not([data-theme-density="0"]):not(
+      [data-theme-density="-1"]
+    ) {
+    --theme-scrollbar-width: thin;
+    --theme-scrollbar-size: 8px;
+    --theme-scrollbar-inset: 2px;
+  }
+
+  @if $shaped {
+    // Specificity 0, so a consumer override always wins (same pattern as _shapes.scss).
+    @at-root :where(:root) {
+      // 12% of the extra-large corner. The thumb is ~6px wide, so its largest
+      // meaningful radius is 3px (a pill); mapping 28px → ~3.4px makes the whole
+      // slider range visible instead of only the bottom 10%.
+      --theme-scrollbar-shape: calc(var(--mat-sys-corner-extra-large) * 0.12);
+    }
+
+    // Leave forced-colors mode to the OS.
+    @media (forced-colors: none) {
+      @supports selector(::-webkit-scrollbar) {
+        ::-webkit-scrollbar {
+          width: var(--theme-scrollbar-size, 12px);
+          height: var(--theme-scrollbar-size, 12px);
+        }
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+          background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: var(--theme-scrollbar-thumb);
+          // Transparent border + padding-box clip = a floating thumb whose
+          // visible radius still follows the token.
+          border: var(--theme-scrollbar-inset, 3px) solid transparent;
+          background-clip: padding-box;
+          border-radius: var(--theme-scrollbar-shape);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: var(--mat-sys-outline);
+          background-clip: padding-box;
+        }
+      }
+    }
+
+    // Everything else (Firefox) keeps the standard version.
+    @supports not selector(::-webkit-scrollbar) {
+      @include _standard();
+    }
+  } @else {
+    @include _standard();
+  }
+}

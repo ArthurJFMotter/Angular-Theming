@@ -15,7 +15,13 @@
 //   theming/_input-variants.scss   .theme-* utility classes per color role
 //   theming/_density.scss           html[data-theme-density] generator
 //   theming/_motion.scss            html[data-theme-motion="off"] killer
+//   theming/_scrollbar.scss         themed scrollbars (opt-in)
 // =============================================================================
+
+@use "sass:list";
+@use "sass:meta";
+
+$-setup-calls: 0;
 
 @use "theming/fallback-tokens" as tokens;
 @use "theming/cdk" as cdk;
@@ -24,6 +30,7 @@
 @use "theming/toggle-variants" as toggles;
 @use "theming/density" as density;
 @use "theming/motion" as motion;
+@use "theming/scrollbar" as scrollbar;
 
 @forward "theming/fallback-tokens";
 @forward "theming/cdk";
@@ -32,9 +39,19 @@
 @forward "theming/toggle-variants";
 @forward "theming/density";
 @forward "theming/motion";
+@forward "theming/scrollbar";
 
 /// Convenience "all-in-one" setup.
-@mixin setup-theming() {
+@mixin setup-theming($scrollbars: false) {
+  @if not list.index((false, true, "shaped"), $scrollbars) {
+    @error "setup-theming(): $scrollbars must be false, true or 'shaped' (got #{meta.inspect($scrollbars)}).";
+  }
+
+  @if $-setup-calls > 0 {
+    @warn "setup-theming() was already included in this stylesheet. Every call re-emits the whole library CSS; include it once.";
+  }
+  $-setup-calls: $-setup-calls + 1 !global;
+
   @include tokens.fallback-tokens();
   @include cdk.cdk-overrides();
   @include buttons.button-variants();
@@ -42,4 +59,11 @@
   @include toggles.toggle-variants();
   @include density.apply-density();
   @include motion.apply-motion();
+
+  /// $scrollbars: opt-in. Restyling every scrollbar is an opinionated default.
+  @if $scrollbars == "shaped" {
+    @include scrollbar.apply-scrollbars($shaped: true);
+  } @else if $scrollbars {
+    @include scrollbar.apply-scrollbars();
+  }
 }

@@ -19,13 +19,18 @@ describe('ThemeSyncService → snackbar role styles', () => {
   let colorDomain: ReturnType<typeof signal<boolean>>;
   let sync: jasmine.Spy;
 
-  function setup(options: { colorDomain: boolean; extended?: Extended[] }): void {
+  function setup(options: {
+    colorDomain: boolean;
+    extended?: Extended[];
+  }): void {
     extended = signal(options.extended);
     colorDomain = signal(options.colorDomain);
 
     const fakePrefs = {
       preferences: computed(() => ({
-        color: colorDomain() ? { scheme: 'custom', variant: 'tonal-spot' } : undefined,
+        color: colorDomain()
+          ? { scheme: 'custom', variant: 'tonal-spot' }
+          : undefined,
       })),
       resolvedMode: () => 'dark',
       resolvedContrastLevel: () => 0,
@@ -43,10 +48,16 @@ describe('ThemeSyncService → snackbar role styles', () => {
             'removeAttribute',
             'setColorScheme',
             'applyTokens',
+            'assertShapedScrollbars', // dev-mode scrollbar guard, called once from ThemeSyncService.initialize()
           ]),
         },
         { provide: PREFERENCES_STORAGE_TOKEN, useValue: null },
-        { provide: OverlayContainer, useValue: { getContainerElement: () => document.createElement('div') } },
+        {
+          provide: OverlayContainer,
+          useValue: {
+            getContainerElement: () => document.createElement('div'),
+          },
+        },
       ],
     });
 
@@ -58,7 +69,11 @@ describe('ThemeSyncService → snackbar role styles', () => {
   }
 
   const brand: Extended = { id: 'brand', label: 'Brand', color: '#ff00aa' };
-  const promo: Extended = { id: '2024-promo', label: '2024 Promo', color: '#00ccaa' };
+  const promo: Extended = {
+    id: '2024-promo',
+    label: '2024 Promo',
+    color: '#00ccaa',
+  };
 
   it('syncs the extended color ids when the color domain is active', () => {
     setup({ colorDomain: true, extended: [brand, promo] });
@@ -89,7 +104,9 @@ describe('ThemeSyncService → snackbar role styles', () => {
 
     const hasRule = (selector: string) =>
       document.adoptedStyleSheets.some((sheet) =>
-        Array.from(sheet.cssRules).some((rule) => (rule as CSSStyleRule).selectorText === selector),
+        Array.from(sheet.cssRules).some(
+          (rule) => (rule as CSSStyleRule).selectorText === selector,
+        ),
       );
 
     extended.set([promo]);

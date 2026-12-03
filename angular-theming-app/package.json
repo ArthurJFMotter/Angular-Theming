@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "audit:tokens": "node projects/ng-material-preferences/scripts/audit-material-tokens.mjs"
+    "audit:tokens": "node projects/ng-material-preferences/scripts/audit-material-tokens.mjs",
+    "check:scss": "node projects/ng-material-preferences/scripts/check-scss-guards.mjs"
   },
   "private": true,
   "dependencies": {
