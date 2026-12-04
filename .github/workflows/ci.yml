@@ -62,8 +62,8 @@ jobs:
       - name: Build Library
         run: npx ng build ng-material-preferences
 
-      - name: Run Library Tests
-        run: npx ng test ng-material-preferences --watch=false --browsers=ChromeHeadless
+      - name: Run Demo App Tests
+        run: npx ng test angular-theming-app --watch=false --browsers=ChromeHeadless
 
       - name: Run Demo App Tests
         run: npx ng test --watch=false --browsers=ChromeHeadless

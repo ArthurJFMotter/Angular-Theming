@@ -1,94 +1,135 @@
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { HomeComponent } from './home.component';
-import { PreferencesService } from 'ng-material-preferences';
-import { NotificationService } from '../../core/services/notification.service';
-import { ModalService } from '../../core/services/modal.service';
+import { AppUiStateService } from '../../core/services/app-ui-state.service';
+import { ScrollService } from '../../core/services/scroll.service';
+import { SECTIONS_BY_MODE } from './data/sandbox.data';
+import { SandboxSection, SandboxViewMode } from './models/sandbox.model';
 
-describe('HomeComponent - Domain Omission & Wiring', () => {
-  let component: HomeComponent;
+@Component({ selector: 'app-sandbox-nav', standalone: true, template: '' })
+class StubNavComponent {
+  @Input() viewMode!: SandboxViewMode;
+  @Input() sections: SandboxSection[] = [];
+  @Input() activeSectionId!: string;
+  @Output() viewModeChange = new EventEmitter<SandboxViewMode>();
+  @Output() sectionSelected = new EventEmitter<string>();
+}
+
+@Component({ selector: 'app-sandbox-view', standalone: true, template: '' })
+class StubViewComponent {
+  @Input() sections: SandboxSection[] = [];
+  @Output() sectionScrolled = new EventEmitter<string>();
+}
+
+describe('HomeComponent', () => {
   let fixture: ComponentFixture<HomeComponent>;
-  let mockPrefs: any;
-  let mockNotify: any;
-  let mockModals: any;
+  let component: HomeComponent;
+  let isMobile: ReturnType<typeof signal<{ matches: boolean }>>;
+  let scroll: jasmine.SpyObj<ScrollService>;
+
+  const ids = (list: SandboxSection[]) => list.map((s) => s.id);
+  const elementIds = ids(SECTIONS_BY_MODE.elements);
+  const layoutIds = ids(SECTIONS_BY_MODE.layouts);
+
+  const nav = () =>
+    fixture.debugElement.query(By.directive(StubNavComponent)).componentInstance as StubNavComponent;
+  const view = () =>
+    fixture.debugElement.query(By.directive(StubViewComponent)).componentInstance as StubViewComponent;
 
   beforeEach(async () => {
-    // Mock the Library Facade
-    mockPrefs = {
-      hasNotifications: false,
-      hasColor: true, 
-      
-      // Explicitly disable the other domains so the drawer doesn't try to render them
-      hasTypography: false,
-      hasLayout: false,
-      hasAccessibility: false,
-
-      snackbarHPosition: signal('center'),
-      snackbarVPosition: signal('bottom'),
-      activeCustomColors: signal({ primary: '#3b6fd6' }), // Mock for paletteSwatches()
-      
-      savedProfiles: signal([]),
-      scheme: signal('custom'),
-      customColors: signal({ primary: '#3b6fd6' }),
-      mode: signal('auto'),
-      variant: signal('tonal-spot'),
-      contrastLevel: signal(0),
-      autoContrast: signal(true)
-    };
-
-    // Mock the App-Level Services
-    mockNotify = {
-      show: jasmine.createSpy('show')
-    };
-    mockModals = {
-      initModalDialog: jasmine.createSpy('initModalDialog'),
-      initModalBottomSheet: jasmine.createSpy('initModalBottomSheet')
-    };
+    isMobile = signal({ matches: false });
+    scroll = jasmine.createSpyObj<ScrollService>('ScrollService', ['toTop', 'toElement']);
+    scroll.toElement.and.returnValue(Promise.resolve());
 
     await TestBed.configureTestingModule({
-      imports: [HomeComponent, NoopAnimationsModule],
+      imports: [HomeComponent],
       providers: [
-        { provide: PreferencesService, useValue: mockPrefs },
-        { provide: NotificationService, useValue: mockNotify },
-        { provide: ModalService, useValue: mockModals }
-      ]
-    }).compileComponents();
+        { provide: AppUiStateService, useValue: { isMobile } },
+        { provide: ScrollService, useValue: scroll },
+      ],
+    })
+      .overrideComponent(HomeComponent, {
+        set: { imports: [StubNavComponent, StubViewComponent] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
-  describe('Domain Omission', () => {
-    it('should NOT render snackbar controls when Notifications domain is omitted', () => {
-      mockPrefs.hasNotifications = false;
+  describe('sections', () => {
+    it('starts in Elements with the first section active', () => {
+      expect(component.viewMode()).toBe('elements');
+      expect(component.activeSectionId()).toBe(elementIds[0]);
+    });
+
+    it('gives the nav and the view the same filtered list', () => {
+      expect(ids(nav().sections)).toEqual(elementIds);
+      expect(view().sections).toBe(nav().sections);
+    });
+
+    it('hides hideOnMobile sections on mobile and shows them again on desktop', () => {
+      component.switchMode('layouts');
+      const hidden = SECTIONS_BY_MODE.layouts.filter((s) => s.hideOnMobile).map((s) => s.id);
+      expect(hidden.length).toBeGreaterThan(0);
+
+      isMobile.set({ matches: true });
+      expect(ids(component.currentSections())).not.toContain(hidden[0]);
+
+      isMobile.set({ matches: false });
+      expect(ids(component.currentSections())).toContain(hidden[0]);
+    });
+  });
+
+  describe('switchMode', () => {
+    it('switches the list, resets the active section and jumps to the top instantly', () => {
+      component.onSectionScrolled(elementIds[2]);
+
+      component.switchMode('layouts');
+
+      expect(component.viewMode()).toBe('layouts');
+      expect(component.activeSectionId()).toBe(layoutIds[0]);
+      expect(scroll.toTop).toHaveBeenCalledOnceWith('instant');
+    });
+
+    it('is triggered by the nav', () => {
+      nav().viewModeChange.emit('layouts');
       fixture.detectChanges();
-      
-      const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled.querySelector('.snackbar-controls')).toBeNull();
-      expect(compiled.textContent).not.toContain('Vertical Spawn');
-    });
 
-    it('should render snackbar controls when Notifications domain is present', () => {
-      mockPrefs.hasNotifications = true;
-      fixture.detectChanges();
-      
-      const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled.querySelector('.snackbar-controls')).toBeTruthy();
-      expect(compiled.textContent).toContain('Vertical Spawn');
+      expect(component.viewMode()).toBe('layouts');
+      expect(ids(nav().sections)).toEqual(layoutIds.filter((id) => ids(component.currentSections()).includes(id)));
     });
   });
 
-  // TODO: REMOVE AND APPLY TEST TO RESPECTIVE COMPONENT
-  /*
-  describe('Architectural Wiring', () => {
-    it('should route snackbar triggers through the NotificationService pipeline', () => {
-      // Act
-      component.triggerSnackbar('success');
-      
-      // Assert it didn't bypass the architecture and try to open a snackbar locally
-      expect(mockNotify.show).toHaveBeenCalledWith('success', 'Changes saved successfully!');
+  describe('scroll spy', () => {
+    it('follows the view while nothing is locked', () => {
+      view().sectionScrolled.emit(elementIds[2]);
+      expect(component.activeSectionId()).toBe(elementIds[2]);
+    });
+
+    it('selects the clicked section immediately and scrolls to it', async () => {
+      nav().sectionSelected.emit(elementIds[3]);
+
+      expect(component.activeSectionId()).toBe(elementIds[3]);
+      expect(scroll.toElement).toHaveBeenCalledWith(elementIds[3]);
+      await fixture.whenStable();
+    });
+
+    it('ignores the spy while a click-scroll is in flight, then follows it again', async () => {
+      let settle!: () => void;
+      scroll.toElement.and.returnValue(new Promise<void>((resolve) => (settle = resolve)));
+
+      const pending = component.onSectionSelected(elementIds[4]);
+      component.onSectionScrolled(elementIds[1]); // passing through on the way
+      expect(component.activeSectionId()).toBe(elementIds[4]);
+
+      settle();
+      await pending;
+
+      component.onSectionScrolled(elementIds[2]);
+      expect(component.activeSectionId()).toBe(elementIds[2]);
     });
   });
-  */
 });

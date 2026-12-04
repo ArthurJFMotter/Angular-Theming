@@ -8,11 +8,12 @@ describe('SandboxViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SandboxViewComponent]
-    })
-    .compileComponents();
+      imports: [SandboxViewComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SandboxViewComponent);
+    fixture.componentRef.setInput('sections', []);
+
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,38 +1,48 @@
 // ========================================================
-// SANDBOX CONTROLS
+// SANDBOX SHARED MIXINS
 // ========================================================
-.sandbox-controls {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  align-items: center;
 
-  app-preference-select {
-    flex: 1;
-    min-width: 200px;
-    max-width: 320px;
+@mixin controls {
+  .sandbox-controls {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+
+    app-preference-select {
+      flex: 1;
+      min-width: min(200px, 100%);
+      max-width: 320px;
+    }
   }
 }
 
-// ========================================================
-// STATE MATRICES: RESTORED M3 DEPTH & FRAMING
-// ========================================================
-.state-matrix {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
+@mixin state-matrix(
+  $cards-layout: false,
+  $full-width: false,
+  $row-label: false,
+  $inputs-row: false
+) {
+  .state-matrix {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: var(--mat-sys-surface-container-lowest);
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-card-container-shape, var(--mat-sys-corner-large));
+    padding: 28px;
+    transition: border-radius calc(0.2s * var(--theme-motion-scale, 1)) ease;
 
-  // Material 3 Surface Depth
-  background: var(--mat-sys-surface-container-lowest);
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-card-container-shape, var(--mat-sys-corner-large, 16px));
-  padding: 28px;
-  transition: border-radius calc(0.2s * var(--theme-motion-scale, 1)) ease;
+    @media (max-width: 600px) {
+      padding: 16px;
+      gap: 16px;
+    }
+  }
 
   .matrix-row {
     display: flex;
@@ -40,8 +50,11 @@
     align-items: center;
     flex-wrap: wrap;
     width: 100%;
+    min-width: 0;
     box-sizing: border-box;
+  }
 
+  @if $row-label {
     .row-label {
       width: 120px;
       font-size: 0.75rem;
@@ -51,13 +64,17 @@
       color: var(--mat-sys-outline);
       flex-shrink: 0;
     }
+  }
 
-    &.full-width {
+  @if $full-width {
+    .matrix-row.full-width {
       flex-direction: column;
       align-items: stretch;
     }
+  }
 
-    &.cards-layout {
+  @if $cards-layout {
+    .matrix-row.cards-layout {
       align-items: stretch;
       @media (max-width: 768px) {
         flex-direction: column;
@@ -65,107 +82,124 @@
     }
   }
 
-  .inputs-row {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 16px;
-    width: 100%;
+  @if $inputs-row {
+    .inputs-row {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      width: 100%;
 
-    mat-form-field {
-      flex: 1;
-      min-width: 220px;
+      mat-form-field {
+        flex: 1;
+        min-width: min(220px, 100%);
+      }
     }
   }
 }
 
-.loading-placeholder {
-  height: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mat-sys-outline);
-  font-style: italic;
-}
-
-// ========================================================
-// TOKENIZED M3 MICRO-ELEMENTS & UTILITIES
-// ========================================================
-.color-themed,
-[matListItemIcon].color-themed {
-  color: var(--mat-sys-primary, inherit) !important;
-}
-
-.text-secondary {
-  opacity: 0.65;
-  font-size: 0.78rem !important;
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--mat-sys-corner-full, 9999px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.avatar-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--mat-sys-corner-full, 9999px);
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
-  font-weight: 600;
-  font-size: 0.75rem;
-  flex-shrink: 0;
-}
-
-.badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: var(--mat-sys-corner-extra-small, 4px);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.85;
-
-  &.success {
-    background: var(--mat-sys-success-container);
-    color: var(--mat-sys-on-success-container);
-  }
-  &.warning {
-    background: var(--mat-sys-warning-container);
-    color: var(--mat-sys-on-warning-container);
-  }
-  &.error {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
-  }
-  &.info {
-    background: var(--mat-sys-info-container);
-    color: var(--mat-sys-on-info-container);
+@mixin loading-placeholder {
+  .loading-placeholder {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mat-sys-outline);
+    font-style: italic;
   }
 }
 
-.count-badge {
-  font-size: 0.72rem;
-  font-weight: 500;
-  background: var(--mat-sys-surface-container-high, rgba(255, 255, 255, 0.1));
-  padding: 2px 8px;
-  border-radius: var(--mat-sys-corner-full, 9999px);
+@mixin color-themed {
+  .color-themed,
+  [matListItemIcon].color-themed {
+    color: var(--mat-sys-primary, inherit) !important;
+  }
 }
 
-code,
-.mock-code-block {
-  font-family: monospace;
-  font-size: 0.82rem;
-  padding: 2px 6px;
-  border-radius: var(--mat-sys-corner-extra-small, 4px);
-  background: var(--mat-sys-surface-container-highest, rgba(255, 255, 255, 0.08));
+@mixin text-secondary {
+  .text-secondary {
+    opacity: 0.65;
+    font-size: 0.78rem !important;
+  }
+}
+
+@mixin avatar {
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--mat-sys-corner-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+}
+
+@mixin avatar-badge {
+  .avatar-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--mat-sys-corner-full);
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+    font-weight: 600;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+}
+
+@mixin badge($variants: false) {
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--mat-sys-corner-extra-small);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+
+    @if $variants {
+      &.success {
+        background: var(--mat-sys-success-container);
+        color: var(--mat-sys-on-success-container);
+      }
+      &.warning {
+        background: var(--mat-sys-warning-container);
+        color: var(--mat-sys-on-warning-container);
+      }
+      &.error {
+        background: var(--mat-sys-error-container);
+        color: var(--mat-sys-on-error-container);
+      }
+      &.info {
+        background: var(--mat-sys-info-container);
+        color: var(--mat-sys-on-info-container);
+      }
+    }
+  }
+}
+
+@mixin count-badge {
+  .count-badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--mat-sys-surface-container-high);
+    padding: 2px 8px;
+    border-radius: var(--mat-sys-corner-full);
+  }
+}
+
+@mixin code-inline($mock-block: true) {
+  $selector: if($mock-block, "code, .mock-code-block", "code");
+  #{$selector} {
+    font-family: monospace;
+    font-size: 0.82rem;
+    padding: 2px 6px;
+    border-radius: var(--mat-sys-corner-extra-small);
+    background: var(--mat-sys-surface-container-highest);
+  }
 }

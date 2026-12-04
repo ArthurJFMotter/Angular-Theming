@@ -1,10 +1,6 @@
-@use "../../sandbox-shared.scss";
+@use "../../sandbox-shared.scss" as sandbox;
 
-.frame-controls {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 24px;
-}
+@include sandbox.avatar;
 
 .mobile-frame-wrapper {
   display: flex;
@@ -41,9 +37,15 @@
 }
 
 @keyframes rotate-device {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(45deg) scale(0.85); }
-  100% { transform: rotate(90deg) scale(1); }
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(45deg) scale(0.85);
+  }
+  100% {
+    transform: rotate(90deg) scale(1);
+  }
 }
 
 .device-content {
@@ -70,8 +72,12 @@
 }
 
 @keyframes counter-rotate-device {
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(-90deg); }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
 }
 
 .mobile-toolbar {
@@ -107,10 +113,6 @@
     }
   }
 
-  .avatar {
-    border-radius: var(--mat-sys-corner-full, 9999px);
-  }
-
   .active-route {
     border-radius: var(--mat-sys-corner-full, 9999px);
     background: var(--mat-sys-secondary-container);
@@ -134,10 +136,6 @@
   gap: 16px;
   padding: 16px;
   align-items: center;
-
-  .avatar {
-    border-radius: var(--mat-sys-corner-full, 9999px);
-  }
 }
 
 .text {
@@ -189,15 +187,19 @@
   right: 0;
   z-index: 30;
   background: var(--mat-sys-surface-container-low);
-  
-  // Inherits the active M3 bottom sheet token: 0px when slider is at 0%
-  border-radius: var(--mat-bottom-sheet-container-shape, var(--mat-sys-corner-extra-large, 28px)) 
-                 var(--mat-bottom-sheet-container-shape, var(--mat-sys-corner-extra-large, 28px)) 
-                 0 0;
-                 
+  border-radius: var(
+      --mat-bottom-sheet-container-shape,
+      var(--mat-sys-corner-extra-large, 28px)
+    )
+    var(
+      --mat-bottom-sheet-container-shape,
+      var(--mat-sys-corner-extra-large, 28px)
+    )
+    0 0;
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
   transform: translateY(100%);
-  transition: transform calc(0.3s * var(--theme-motion-scale, 1)) cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform calc(0.3s * var(--theme-motion-scale, 1))
+    cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
 
   &.open {
@@ -206,8 +208,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .real-device-test {

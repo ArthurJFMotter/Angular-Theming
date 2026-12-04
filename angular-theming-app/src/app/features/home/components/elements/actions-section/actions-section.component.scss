@@ -1,1 +1,4 @@
-@use "../../sandbox-shared.scss";
+@use "../../sandbox-shared.scss" as sandbox;
+
+@include sandbox.controls;
+@include sandbox.state-matrix;
