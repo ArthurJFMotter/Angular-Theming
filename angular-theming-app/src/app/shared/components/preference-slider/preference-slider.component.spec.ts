@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PreferencesSliderComponent } from './preference-slider.component';
+import { PreferenceSliderComponent } from './preference-slider.component';
 
-describe('PreferencesSliderComponent', () => {
-  let component: PreferencesSliderComponent;
-  let fixture: ComponentFixture<PreferencesSliderComponent>;
+describe('PreferenceSliderComponent', () => {
+  let component: PreferenceSliderComponent;
+  let fixture: ComponentFixture<PreferenceSliderComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PreferencesSliderComponent]
+      imports: [PreferenceSliderComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PreferencesSliderComponent);
+    fixture = TestBed.createComponent(PreferenceSliderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

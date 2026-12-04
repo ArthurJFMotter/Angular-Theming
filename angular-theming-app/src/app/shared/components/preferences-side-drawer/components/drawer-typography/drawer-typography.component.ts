@@ -22,7 +22,6 @@ import { PreferenceSliderComponent } from '../../../preference-slider/preference
   ],
   templateUrl: './drawer-typography.component.html',
   styleUrl: './drawer-typography.component.scss',
-  template: ``,
 })
 export class DrawerTypographyComponent {
   readonly prefs = inject(PreferencesService);
