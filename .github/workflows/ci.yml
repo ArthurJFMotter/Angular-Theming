@@ -13,6 +13,10 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: angular-theming-app
+
 jobs:
   guards:
     name: Guards (tokens and SCSS)
@@ -27,6 +31,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: angular-theming-app/package-lock.json
 
       - name: Install Dependencies
         run: npm ci
@@ -49,12 +54,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: angular-theming-app/package-lock.json
 
       - name: Install Dependencies
         run: npm ci
 
       - name: Build Library
-        # First: the demo app consumes the library, and this proves the ng-packagr bundle works
         run: npx ng build ng-material-preferences
 
       - name: Run Library Tests
