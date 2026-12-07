@@ -8,6 +8,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 *(Any new features, fixes, or breaking changes currently in development will be logged here).*
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- `setup-theming($scrollbars: false | true | 'shaped')`: opt-in themed scrollbars built from the
+  Material tokens, so they follow palette, scheme and dark mode.
+  - `true` uses the standard `scrollbar-color` / `scrollbar-width` properties (native shape).
+  - `'shaped'` draws the thumb with `::-webkit-scrollbar`, so its radius follows the corner-radius
+    control. This works in Chromium and Safari; Firefox falls back to the standard variant.
+  - The default is `false`, so existing output is unchanged. The mixin is also forwarded as
+    `apply-scrollbars($shaped: false)` for consumers who compose the modules themselves.
+- Scrollbar CSS tokens, overridable anywhere: `--theme-scrollbar-thumb` (thumb color, default
+  `--mat-sys-outline-variant`), `--theme-scrollbar-shape` (thumb radius, shaped only),
+  `--theme-scrollbar-size` and `--theme-scrollbar-inset` (track width and thumb gap, shaped only),
+  and `--theme-scrollbar-width` (`auto` | `thin`, standard variant).
+- Scrollbar accessibility and density: the thumb switches to `--mat-sys-outline` when
+  `data-theme-contrast="high"` is set or the OS asks for more contrast; density `-2` and tighter
+  use the thin scrollbar; forced-colors mode is left to the OS.
+- `PreferencesService.scrollBehavior`: a signal that is `'instant'` when Motion is Off or the OS
+  requests reduced motion, and `'smooth'` otherwise. Pass it to `scrollTo` / `scrollIntoView`
+  instead of reading the motion scale yourself.
+- Sass guards: `setup-theming()` validates `$scrollbars` (anything but `false`, `true` or `'shaped'`
+  is a compile error) and warns when it is included more than once in a stylesheet. Mixing the
+  standard and shaped scrollbar variants in one stylesheet is a compile error, and repeating the
+  same variant warns and is skipped.
+- Dev-mode console warning when shaped scrollbars are enabled but `scrollbar-color` or
+  `scrollbar-width` is set on `<html>` or `<body>`.
+- `npm run check:scss` (repository tooling, not shipped): compiles the guard cases above, so they
+  cannot regress.
+
+### Changed
+- `setup-theming()` now warns (Sass `@warn`) when it is included more than once in the same
+  stylesheet. Every extra call re-emits the whole library CSS.
+
+### Fixed
+- Motion Off did not stop CSS smooth scrolling on inner scroll containers. `scroll-behavior: auto`
+  was set only on `<html>`, and the property is not inherited, so it never reached an app shell or
+  `mat-sidenav-content` that scrolls instead of the page. It is now part of `kill-motion()` and
+  applies to every element under `html[data-theme-motion='off']` and
+  `.cdk-overlay-container.theme-motion-off`.
+
+### Notes for upgraders
+- Scrollbar theming does nothing unless you pass `$scrollbars`. Include `setup-theming()` once, with
+  a single value.
+- In Chromium, any `scrollbar-color` or `scrollbar-width` on an element disables the shaped
+  scrollbar on that element. Keep app styles from setting them on scrollers that should follow the
+  corner-radius control. Hiding a scrollbar (`scrollbar-width: none`) on a specific element is fine.
+- Shaped scrollbars replace the macOS overlay scrollbars (which fade out) with always-visible
+  classic ones.
+- With Motion Off, `scroll-behavior: auto !important` now applies to all elements. Smooth scrolling
+  you drive from JavaScript should use `PreferencesService.scrollBehavior()`.
+
 ## [1.3.0] - 2026-11-05
 
 ### Added

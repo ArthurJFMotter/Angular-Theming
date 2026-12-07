@@ -22,6 +22,7 @@ The library owns **state, math, persistence, and DOM/CSS-variable injection**. I
 12. [Architectural constraints](#12-architectural-constraints)
 13. [Troubleshooting](#13-troubleshooting)
 14. [API reference](#14-api-reference)
+15. [License](#15-license)
 
 ---
 
@@ -40,6 +41,8 @@ npm install ng-material-preferences
 | `@angular/material` | Snackbar position types, `mat.theme()` SCSS mixin |
 | `@angular/cdk` | `OverlayContainer`, used to scope the motion kill-switch to overlay-attached components |
 | `@material/material-color-utilities` | M3 color science (HCT, tonal palettes, dynamic schemes) |
+
+npm 7+ installs peer dependencies automatically. Yarn, and npm with `--legacy-peer-deps`, do not: install them yourself, in particular `@material/material-color-utilities`, which the color domain imports at runtime.
 
 **Supported versions:** Angular, the CDK and Angular Material `^20.0.0`. The SCSS is checked against Material's own component tokens (see [Verifying the SCSS against Material](#verifying-the-scss-against-material)), so a Material release that renames a token is caught in CI instead of by a user.
 
@@ -95,6 +98,8 @@ export class AppComponent {
 
 @include prefs.setup-theming();
 ```
+
+Themed scrollbars are opt-in: pass `$scrollbars: 'shaped'` (or `true`) to `setup-theming()`. See [Themed scrollbars](#themed-scrollbars).
 
 **Any component**
 
@@ -176,6 +181,8 @@ Angular Material's density system, a handful of CDK-rendered overlays (snackbars
 @use 'ng-material-preferences/styles/theming' as prefs;
 
 @include prefs.setup-theming(); // convenience: includes everything below
+// or, with themed scrollbars (opt-in, see "Themed scrollbars" below):
+// @include prefs.setup-theming($scrollbars: 'shaped');
 ```
 
 Or compose only what you need:
@@ -190,6 +197,7 @@ Or compose only what you need:
 @include prefs.toggle-variants();  // .toggle-* role classes for mat-button-toggle
 @include prefs.apply-density();    // only needed if you use the layout domain's density feature
 @include prefs.apply-motion();     // only needed if you use the layout domain's motion feature
+@include prefs.apply-scrollbars(); // opt-in: themed scrollbars (include once, see "Themed scrollbars")
 ```
 
 > **Import path.** As of `1.2.0` the entry point is `ng-material-preferences/styles/theming`. The previous path, `ng-material-preferences/src/styles/theming`, still resolves through a compatibility alias but is **deprecated** and will be removed in `2.0.0`. Switch it in your global styles when convenient; nothing else about the API changed.
@@ -202,7 +210,8 @@ Or compose only what you need:
 | `input-variants()` | Generates `.theme-secondary`, `.theme-tertiary`, `.theme-error`, `.theme-success`, `.theme-warning`, `.theme-info`, which re-color the primary-driven controls (checkbox, radio, slide toggle, slider, ripples) inside an element or a whole section (see [Control color variants](#control-color-variants)) | If you want role-colored controls |
 | `toggle-variants()` | Generates `.toggle-<role>` classes for the selected state of `mat-button-toggle` (see [Button toggle variants](#button-toggle-variants)) | If you use button toggles |
 | `apply-density()` | Generates the SCSS-time density variants (`-1` to `-3`) keyed to the `data-theme-density` attribute the library writes on `<html>`. **The range this generates must stay in sync with `DENSITY_SCALE.min` — see [§11](#11-convenience-constants-scale-definitions--i18n).** | Only if you use `layout` domain's `densityScale` |
-| `apply-motion()` | Blanket motion reset for the whole page and the CDK overlay container: near-zero transition/animation durations, a single animation iteration (so spinners and progress bars stop instead of looping), and no smooth scrolling. Keyed to `data-theme-motion` / `.theme-motion-off` | Only if you use `layout` domain's `motionScale` |
+| `apply-motion()` | Blanket motion reset for the whole page and the CDK overlay container: near-zero transition/animation durations, a single animation iteration (so spinners and progress bars stop instead of looping), and `scroll-behavior: auto` on every element, inner scroll containers included. Keyed to `data-theme-motion` / `.theme-motion-off` | Only if you use `layout` domain's `motionScale` |
+| `apply-scrollbars($shaped)` | Themed scrollbars built from the Material tokens (see [Themed scrollbars](#themed-scrollbars)). Opt-in: `setup-theming()` includes it only when you pass `$scrollbars`. Include it once | If you want scrollbars that follow the theme |
 
 You'll also need your own base Material theme declaration (a starting palette, typography, and density of `0`) — the library **overrides** this at runtime via CSS custom properties, it doesn't replace the need for Angular Material's own `@include mat.theme(...)` bootstrap:
 
@@ -311,6 +320,45 @@ html       { --mat-button-filled-container-shape: 8px; }   // all filled buttons
 
 The defaults point at the `--mat-sys-corner-*` scale the corner-radius control writes, so they follow it live. Button toggles keep Material's own pill curve (the same token family as buttons). `fab-shapes()` is empty: Material's FAB defaults already follow the scale. The select panel has no shape token in Material, so `panel-shapes()` handles it with a plain rule. One caveat: the tokens resolve at `:root`, so scoping `--mat-sys-corner-*` to a subtree does not re-shape controls inside it.
 
+### Themed scrollbars
+
+*Added in `1.4.0`.* Scrollbars are themed from the same Material tokens as everything else, so they follow palette, scheme and dark mode. It is **opt-in**, because restyling every scrollbar in an app is an opinionated default, and it is chosen through `setup-theming()`:
+
+```scss
+@include prefs.setup-theming($scrollbars: 'shaped');
+```
+
+| `$scrollbars` | Result |
+|---|---|
+| `false` (default) | Nothing is emitted. Existing output is unchanged. |
+| `true` | Standard `scrollbar-color` / `scrollbar-width`. Native shape and native behavior (overlay bars on macOS and mobile, touch dragging, OS settings). |
+| `'shaped'` | The thumb is drawn with `::-webkit-scrollbar`, so its radius follows the corner-radius control. Chromium and Safari; Firefox gets the `true` variant. |
+
+Any other value is a compile error. If you compose the modules yourself, `@include prefs.apply-scrollbars($shaped: true)` is the same as `'shaped'`.
+
+**Tokens.** Override these on `:root`, a class or the element itself:
+
+| Token | Default | Applies to |
+|---|---|---|
+| `--theme-scrollbar-thumb` | `--mat-sys-outline-variant` (`--mat-sys-outline` at high contrast) | Thumb color, both variants |
+| `--theme-scrollbar-shape` | Derived from `--mat-sys-corner-extra-large`, so it follows the corner-radius control | Thumb radius, shaped only |
+| `--theme-scrollbar-size` | `12px` (`8px` at compact density) | Track width and height, shaped only |
+| `--theme-scrollbar-inset` | `3px` (`2px` at compact density) | Gap around the thumb, shaped only |
+| `--theme-scrollbar-width` | `auto` (`thin` at compact density) | `scrollbar-width`, standard variant (and the Firefox fallback) |
+
+The high-contrast rule (`:root[data-theme-contrast="high"]`) is more specific than a plain `:root` override of `--theme-scrollbar-thumb`; to keep your own color at high contrast, override it there too. In the standard variant `scrollbar-color` is resolved on `:root`, so to recolor a single scroller set `scrollbar-color` on that element instead of the token.
+
+**Accessibility and density.** The thumb switches to `--mat-sys-outline` when `data-theme-contrast="high"` is set (see [§7](#7-the-css-custom-properties-contract)) or the OS reports `prefers-contrast: more`. In forced-colors mode the OS draws the scrollbar. At density `-2` and tighter the scrollbar goes thin; this is keyed to `data-theme-density`, so it needs no extra setup.
+
+**One variant, included once.** In Chromium, an element that has `scrollbar-color` or `scrollbar-width` set ignores `::-webkit-scrollbar` styling. The standard variant sets both, so combining the two variants, or setting either property on a scroller in your own CSS, turns the shaped scrollbar off for that element. The library guards against this:
+
+- **Sass:** an invalid `$scrollbars` value, or mixing the two variants in one stylesheet, is a compile error. Including `setup-theming()` more than once, or the same variant twice, warns (every call re-emits the whole library CSS); the repeated scrollbar variant is skipped.
+- **Dev mode:** a console warning when shaped scrollbars are enabled and `scrollbar-color` or `scrollbar-width` is set on `<html>` or `<body>`. It does not inspect inner elements, so check scrollers in your own component styles yourself.
+
+Hiding the scrollbar on a specific element is fine (`scrollbar-width: none` plus `::-webkit-scrollbar { display: none }`, for example on a horizontally scrolling chip row with a fade mask). That element is simply not shaped.
+
+**Trade-offs of `'shaped'`.** Styling `::-webkit-scrollbar` replaces the OS overlay scrollbars (which fade out on macOS) with always-visible classic ones. Firefox keeps its native thumb shape, so the corner-radius control does not affect it (color and density still apply). `::-webkit-scrollbar` is non-standard, though Chromium and Safari have supported it for years. Check it on a touch device before shipping it.
+
 ### Granular mixins
 
 `cdk-overrides()` is composed of smaller mixins you can include individually if you only want part of the set:
@@ -323,7 +371,7 @@ The defaults point at the `--mat-sys-corner-*` scale the corner-radius control w
 | `shape-overrides()` | Corner-radius curve for buttons and chips; toggles follow Material's pill; composed of `button-shapes()`, `fab-shapes()` (deprecated, empty), `chip-shapes()`, `toggle-group-shapes()` and `panel-shapes()` |
 | `panel-shapes()` | Makes the select panel follow the corner-radius control (Material hard-codes its radius) |
 | `list-overrides()` | List rows keep Material's per-line height token as a floor and grow with their content: density is respected and text never clips |
-| `kill-motion()` | Emits the motion-reset declarations used by `apply-motion()`. Advanced: include it inside your own selector to scope the motion-off behavior to a custom container |
+| `kill-motion()` | Emits the motion-reset declarations used by `apply-motion()` (including `scroll-behavior: auto`). Advanced: include it inside your own selector to scope the motion-off behavior to a custom container |
 
 ### How the SCSS is organized
 
@@ -339,6 +387,7 @@ styles/
     ├── _toggle-variants.scss
     ├── _density.scss          ← @for range must match DENSITY_SCALE.min
     ├── _motion.scss
+    ├── _scrollbar.scss        ← opt-in, see "Themed scrollbars"
     └── cdk/
         ├── _index.scss        ← composes cdk-overrides()
         ├── _snackbar.scss
@@ -365,6 +414,14 @@ npm i --no-save @angular/material@20.0.0 @angular/cdk@20.0.0 && npm run audit:to
 
 The audit checks token **names**, not values or class names; the demo app's Elements view is where values get checked by eye.
 
+### Verifying the Sass guards
+
+```bash
+npm run check:scss
+```
+
+Compiles the guard cases for `setup-theming()` and `apply-scrollbars()` so they cannot regress: valid setups compile, an invalid `$scrollbars` value fails, mixing the two scrollbar variants fails, and repeating a variant is emitted once. Run it next to `audit:tokens` in CI. Like the audit, it is repository tooling and is not shipped in the package.
+
 ---
 
 ## 5. Binding the facade to your UI
@@ -379,6 +436,7 @@ prefs.mode()              // 'light' | 'dark' | 'auto'
 prefs.scheme()            // active color scheme id
 prefs.cvd()                // current CVD simulation mode
 prefs.fontScale()         // current type scale multiplier
+prefs.scrollBehavior()    // 'smooth' | 'instant': motion preference for scrolling you start from code (see §8)
 
 // Write:
 prefs.setMode('dark');
@@ -440,6 +498,9 @@ Per role (`display-large`, `headline-medium`, `body-small`, etc.): `--mat-sys-{r
 ### Snackbar role classes (`color` domain)
 For each extended color the library keeps **one managed stylesheet** with a `.snackbar-<id>` rule (the id is the color's slug), rewritten whenever the extended-color list changes and removed when it empties. Each rule maps the role's container pair onto Material's snackbar tokens, so it follows live edits to `--mat-sys-<id>-container`. It uses a constructable stylesheet (`adoptedStyleSheets`), which works under a strict CSP `style-src`, and falls back to a single `<style data-ngmp="snackbar-roles">` on older browsers. Only active while the `color` domain is registered. See [Snackbar roles](#snackbar-roles).
 
+### Scrollbar tokens (opt-in SCSS)
+`--theme-scrollbar-thumb`, `--theme-scrollbar-shape`, `--theme-scrollbar-size`, `--theme-scrollbar-inset` and `--theme-scrollbar-width`, defined by `apply-scrollbars()` and read by its own rules. The library does not write them at runtime. `--theme-scrollbar-mode` (`standard` or `shaped`) is a marker the dev-mode check reads; treat it as read-only. Present only when you opted in. See [Themed scrollbars](#themed-scrollbars).
+
 ### Data attributes
 `data-theme-mode` (`light`/`dark`), `data-theme-scheme`, `data-theme-contrast` (`high`, or absent), `data-theme-density` (`0` to `-3`), `data-theme-motion` (`off`, or absent).
 
@@ -456,13 +517,29 @@ Motion preference (`prefs.motionScale()` — `0` = off, `0.5` = fast, `1` = norm
 
 Most current Angular Material components (menus, selects, sidenav, chips, tabs, button-toggle, form field notches) animate via plain **CSS transitions** defined in Material's own stylesheets — not Angular's animation engine. A smaller set of components, along with your own app code, may still use Angular's `@angular/animations` triggers. And a third category — CDK-overlay-attached components (dialogs, menus, snackbars, tooltips) — sit outside your app's component view tree entirely, so mechanisms that rely on view-tree propagation can't reach them. One mechanism can't cover all three cases, so the library and its SCSS partial cover each explicitly:
 
-1. **`data-theme-motion="off"` on `<html>`** (set by `ThemeSyncService`, consumed by the `apply-motion()` SCSS mixin) — a blanket reset. Every element under `<html>`, including `::before`/`::after`, gets near-zero `transition-duration`/`animation-duration` and a single animation iteration, so indeterminate spinners and progress bars stop instead of looping; `scroll-behavior` is set to `auto`. It deliberately doesn't enumerate Material's internal class names, so it keeps working across Material upgrades. *(As of `1.2.0`. Earlier versions used a fixed list of Material classes and did not stop `mat-spinner`.)*
+1. **`data-theme-motion="off"` on `<html>`** (set by `ThemeSyncService`, consumed by the `apply-motion()` SCSS mixin) — a blanket reset. Every element under `<html>`, including `::before`/`::after`, gets near-zero `transition-duration`/`animation-duration` and a single animation iteration, so indeterminate spinners and progress bars stop instead of looping; `scroll-behavior` is forced to `auto` on every element, not just `<html>` (the property is not inherited, so an app shell or `mat-sidenav-content` that scrolls instead of the page needs it too; before `1.4.0` only `<html>` got it). It deliberately doesn't enumerate Material's internal class names, so it keeps working across Material upgrades. *(As of `1.2.0`. Earlier versions used a fixed list of Material classes and did not stop `mat-spinner`.)*
 2. **`.theme-motion-off` class on the CDK overlay container** (also set by `ThemeSyncService`, also consumed by `apply-motion()`) — the same reset applied to the overlay container and all of its descendants, so it reaches dialogs/menus/snackbars/tooltips without needing view-tree propagation.
 3. **`[@.disabled]`**, bound in your own `AppComponent` (recommended in [§2](#2-quick-start)) — Angular's built-in mechanism for disabling any remaining components that genuinely use `@angular/animations` triggers rather than CSS transitions.
 
 Ripples are handled independently of all three, via `MAT_RIPPLE_GLOBAL_OPTIONS`, which the library provides automatically — ripple duration scales proportionally with `motionScale` (not just on/off), and continues to render correctly at every motion setting, including inside dialogs and menus.
 
 **What "Off" looks like.** Each animation jumps to its final keyframe and stops, so indeterminate spinners and progress bars render as a static frame instead of flickering or looping. The reset covers all CSS transitions and animations under `<html>` — including your own — so custom keyframes and transitions in your app stop too.
+
+### Scrolling
+
+CSS-driven smooth scrolling (a `scroll-behavior: smooth` rule, anchor links) is covered by the reset above. Scrolling you start from code is not: `element.scrollIntoView({ behavior: 'smooth' })` asks for smooth explicitly and bypasses the preference. Read it from the facade instead:
+
+```ts
+readonly prefs = inject(PreferencesService);
+
+scrollToTop(scroller: HTMLElement) {
+  scroller.scrollTo({ top: 0, behavior: this.prefs.scrollBehavior() });
+}
+```
+
+`prefs.scrollBehavior()` is `'instant'` when Motion is Off (`motionScale() === 0`) or the OS asks for reduced motion (`prefers-reduced-motion: reduce`), and `'smooth'` otherwise. It is a live Signal, it works without the `layout` domain (then only the OS preference counts), and it is derived, so it is never persisted.
+
+The library does not know which element scrolls in your app (the page, or an inner container such as `mat-sidenav-content`); that stays with you. Passing `behavior` explicitly works for any scroller, whereas an `html { scroll-behavior: smooth }` rule does not reach inner containers.
 
 ### Off vs. Fast — an important asymmetry
 
@@ -629,6 +706,8 @@ Because the library is headless — it renders no markup and no strings of its o
 - **The SCSS import path `ng-material-preferences/src/styles/theming` is deprecated** as of `1.2.0` and will be removed in `2.0.0`. It still resolves through a compatibility alias on `1.x`. Use `ng-material-preferences/styles/theming` (see [§4](#4-scss-setup)).
 - **Custom-role snackbar styles are one managed stylesheet per page**, like the other global DOM writes. It exists only while the `color` domain has extended colors.
 - **`fab-shapes()` is deprecated** and empty (Material's FAB defaults already follow the corner scale). It will be removed in `2.0.0`.
+- **Themed scrollbars are opt-in and one variant per stylesheet.** Include `setup-theming()` once. The standard (`true`) and shaped (`'shaped'`) variants cannot be combined, because in Chromium `scrollbar-color` / `scrollbar-width` disable `::-webkit-scrollbar` styling on the same element. The shaped thumb radius is Chromium and Safari only. See [Themed scrollbars](#themed-scrollbars).
+- **The library does not own your scroll container.** `prefs.scrollBehavior()` says whether scrolling should animate; which element scrolls, and the scroll call itself, stay with your app. See [§8](#8-the-motion-engine).
 - **This package ships pure state/logic + one optional SCSS entry point (`styles/theming`, backed by internal partials) — no Angular Material UI components.** You (or the demo app in this repo) own the actual settings interface.
 
 ---
@@ -665,6 +744,21 @@ Fixed as of `1.0.1`. If you're still seeing this, confirm you're on `1.0.1` or l
 **A snackbar's action button (e.g. "UNDO", "RETRY") renders in your primary color instead of matching the toast's severity color**
 Make sure `@include prefs.cdk-overrides()` (or `setup-theming()`) is included in your global styles and that your snackbar applies one of the `snackbar-success`/`-warning`/`-info`/`-error` panel classes. If it's still mismatched, check for a `color="primary"` (or similar) attribute on the action button in your own snackbar component template — an explicit color input on the button itself can outrank the library's styling depending on your Angular Material version and load order.
 
+**The scrollbar ignores the corner-radius control on one element (shaped scrollbars)**
+That element, or a rule matching it, sets `scrollbar-color` or `scrollbar-width`, and Chromium then ignores `::-webkit-scrollbar` styling there. In DevTools → Computed, both properties should be `auto` on that element. Remove them from your stylesheets (global or component) so it inherits the themed scrollbar. Hiding the scrollbar (`scrollbar-width: none`) is fine; that element is just not shaped. See [Themed scrollbars](#themed-scrollbars).
+
+**Sass error: `Scrollbar styles were already emitted as 'standard' and 'shaped' was requested`**
+Both variants were included in one stylesheet, usually by calling `setup-theming()` twice with different `$scrollbars` values. Include it once, with the value you want.
+
+**Sass warning: `setup-theming() was already included in this stylesheet`**
+Every call re-emits the whole library CSS. Remove the duplicate include.
+
+**Console warning: `Shaped scrollbars are enabled, but scrollbar-color or scrollbar-width is set on <html>/<body>`**
+A global rule sets one of those properties on the root, so the shaped styles are ignored. Find it in DevTools (Styles on `<html>`) and remove it, or use `$scrollbars: true` instead. The check runs in dev mode only.
+
+**Smooth scrolling still happens with Motion Off**
+Scrolling started from code with an explicit `behavior: 'smooth'` is not affected by the CSS reset; pass `prefs.scrollBehavior()` instead (see [§8](#8-the-motion-engine)). CSS `scroll-behavior` rules are overridden on every element from `1.4.0`; before that only `<html>` was.
+
 **Two parts of my UI show different ranges or step sizes for the same preference (e.g. a slider allows a value a "quick toggle" button can't reach)**
 This is almost always a hand-authored range that's drifted from another one, rather than a library bug — see the new **Scale definitions** section in [§11](#11-convenience-constants-scale-definitions--i18n). Import the relevant `ScaleDefinition` (`FONT_SCALE`, `SHAPE_SCALE`, etc.) in both places instead of hardcoding `min`/`max`/`step` independently.
 
@@ -688,7 +782,7 @@ This is almost always a hand-authored range that's drifted from another one, rat
 
 | Export | Purpose |
 |---|---|
-| `PreferencesService` | Inject this. Exposes every domain's signals/setters, `hasX` capability flags, `resetToDefaults()`, `patchState()` |
+| `PreferencesService` | Inject this. Exposes every domain's signals/setters, `hasX` capability flags, `resetToDefaults()`, `patchState()`, and the derived `scrollBehavior` signal (see [§8](#8-the-motion-engine)) |
 
 ### Storage
 
@@ -728,7 +822,7 @@ This is almost always a hand-authored range that's drifted from another one, rat
 
 | Mixin | Purpose |
 |---|---|
-| `setup-theming()` | Convenience: includes everything below (`fallback-tokens`, `cdk-overrides`, `button-variants`, `input-variants`, `toggle-variants`, `apply-density`, `apply-motion`) |
+| `setup-theming($scrollbars: false)` | Convenience: includes everything below (`fallback-tokens`, `cdk-overrides`, `button-variants`, `input-variants`, `toggle-variants`, `apply-density`, `apply-motion`). `$scrollbars` (`false`, `true` or `'shaped'`) opts in to themed scrollbars; any other value is a compile error. Include it once |
 | `fallback-tokens()` | Semantic color + state-layer opacity token defaults |
 | `cdk-overrides()` | Overlay, control and panel shapes, snackbar role colors, and list rows that follow density |
 | `snackbar-overrides()`, `overlay-overrides()`, `shape-overrides()`, `list-overrides()` | The parts `cdk-overrides()` is composed of, includable individually (`shape-overrides()` is itself `button-shapes()`, `fab-shapes()` (deprecated, empty), `chip-shapes()`, `toggle-group-shapes()` and `panel-shapes()`) |
@@ -739,8 +833,9 @@ This is almost always a hand-authored range that's drifted from another one, rat
 | `snackbar-variants($roles)` / `apply-snackbar-theme($role)` | Generate / build `.snackbar-<role>` classes — see [§4](#snackbar-roles) |
 | `panel-shapes()` | Makes the select panel follow the corner-radius control |
 | `apply-density()` | SCSS-time density variant generation. Range must stay in sync with `DENSITY_SCALE.min` |
-| `apply-motion()` | Blanket motion reset (near-zero durations, single iteration, no smooth scroll) for the page and the CDK overlay container |
-| `kill-motion()` | Emits the reset declarations used by `apply-motion()`; include inside your own selector to scope motion-off to a custom container |
+| `apply-motion()` | Blanket motion reset (near-zero durations, single iteration, `scroll-behavior: auto` on every element) for the page and the CDK overlay container |
+| `apply-scrollbars($shaped: false)` | Opt-in themed scrollbars, with CSS tokens `--theme-scrollbar-thumb`, `-shape`, `-size`, `-inset` and `-width`. `$shaped: true` makes the thumb follow the corner radius (Chromium and Safari). Include once. See [§4](#themed-scrollbars) |
+| `kill-motion()` | Emits the reset declarations used by `apply-motion()` (including `scroll-behavior: auto`); include inside your own selector to scope motion-off to a custom container |
 
 > The legacy path `ng-material-preferences/src/styles/theming` exposes the same API through a compatibility alias. It is deprecated as of `1.2.0` and will be removed in `2.0.0`.
 
