@@ -203,16 +203,6 @@ mat-action-row {
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mat-sys-outline-variant) transparent;
-
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: var(--mat-sys-outline-variant);
-    border-radius: var(--mat-sys-corner-full);
-  }
 
   @media (max-width: 768px) {
     flex-direction: column;

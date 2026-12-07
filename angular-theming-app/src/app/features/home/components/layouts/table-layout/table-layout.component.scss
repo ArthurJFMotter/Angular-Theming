@@ -24,8 +24,9 @@
       overflow-x: auto;
       white-space: nowrap;
 
-      scrollbar-width: none;
-      &::-webkit-scrollbar {
+      // The fade mask below is the scroll affordance, so the bar is hidden on purpose.
+      scrollbar-width: none; // scrollbar-allow
+      &::-webkit-scrollbar { // scrollbar-allow
         display: none;
       }
 

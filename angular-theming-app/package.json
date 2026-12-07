@@ -9,7 +9,8 @@
     "test": "ng test",
     "audit:tokens": "node projects/ng-material-preferences/scripts/audit-material-tokens.mjs",
     "check:scss": "node projects/ng-material-preferences/scripts/check-scss-guards.mjs",
-    "verify": "npm run audit:tokens && npm run check:scss && ng build ng-material-preferences && ng test ng-material-preferences --watch=false --browsers=ChromeHeadless && ng test angular-theming-app --watch=false --browsers=ChromeHeadless && ng build"
+    "check:scrollbars": "node scripts/check-app-scrollbars.mjs",
+    "verify": "npm run audit:tokens && npm run check:scss && npm run check:scrollbars && ng build ng-material-preferences && ng test ng-material-preferences --watch=false --browsers=ChromeHeadless && ng test angular-theming-app --watch=false --browsers=ChromeHeadless && ng build"
   },
   "private": true,
   "dependencies": {
