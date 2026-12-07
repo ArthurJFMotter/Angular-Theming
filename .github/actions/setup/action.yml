@@ -1,0 +1,16 @@
+name: Setup app
+description: Node, npm cache and a clean install for angular-theming-app
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: angular-theming-app/package-lock.json
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: angular-theming-app # `defaults.run` does not reach into composite actions
+      run: npm ci
