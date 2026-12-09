@@ -1,0 +1,70 @@
+version: 2
+
+updates:
+  # --- npm: the app (also covers the library's dev tooling) ---
+  - package-ecosystem: npm
+    directory: /angular-theming-app
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-patch-days: 3
+    commit-message:
+      prefix: chore
+      include: scope # "chore(deps): bump ..." / "chore(deps-dev): bump ..."
+    groups:
+      # Angular packages must move together, so they arrive as one PR.
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - ng-packagr
+        update-types: [minor, patch]
+      test-tooling:
+        patterns:
+          - "karma*"
+          - "jasmine*"
+          - "@types/jasmine"
+        update-types: [minor, patch]
+    ignore:
+      # Angular majors go through `ng update` (migrations), not a version bump.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@angular-devkit/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: ng-packagr
+        update-types: ["version-update:semver-major"]
+      # Angular pins the TypeScript range (~5.9.x); a newer minor breaks the build.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # 0.x packages: a minor bump is a breaking change.
+      - dependency-name: zone.js
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Also a peer dependency of the library (^0.3.0): keep the two in step by hand.
+      - dependency-name: "@material/material-color-utilities"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # --- GitHub Actions: workflows and the local composite action ---
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
