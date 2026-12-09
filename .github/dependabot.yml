@@ -40,13 +40,20 @@ updates:
         update-types: ["version-update:semver-major"]
       # Angular pins the TypeScript range (~5.9.x); a newer minor breaks the build.
       - dependency-name: typescript
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        update-types:
+          ["version-update:semver-major", "version-update:semver-minor"]
       # 0.x packages: a minor bump is a breaking change.
       - dependency-name: zone.js
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        update-types:
+          ["version-update:semver-major", "version-update:semver-minor"]
       # Also a peer dependency of the library (^0.3.0): keep the two in step by hand.
       - dependency-name: "@material/material-color-utilities"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        update-types:
+          ["version-update:semver-major", "version-update:semver-minor"]
+      # Root jasmine-core only satisfies karma-jasmine-html-reporter's peer range.
+      # karma-jasmine (latest 5.1.0) runs its own jasmine-core 4.x, so majors here change nothing.
+      - dependency-name: jasmine-core
+        update-types: ["version-update:semver-major"]
 
   # --- GitHub Actions: workflows and the local composite action ---
   - package-ecosystem: github-actions
