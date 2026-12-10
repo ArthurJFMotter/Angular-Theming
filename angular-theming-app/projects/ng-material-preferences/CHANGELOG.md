@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 *(Any new features, fixes, or breaking changes currently in development will be logged here).*
 
+## [1.4.1] - 2026-12-10
+
+### Fixed
+- The published manifest had no `license` field, so npm and license scanners showed no license even though the `LICENSE` file shipped. Added `license` (MIT), `repository`, `bugs`, `homepage`, `keywords` and an explicit `description`.
+- `LICENSE`: removed the stray brackets around the copyright holder's name.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

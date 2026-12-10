@@ -1,6 +1,26 @@
 {
   "name": "ng-material-preferences",
-  "version": "1.4.0",
+  "version": "1.4.1",
+  "description": "Headless, tree-shakeable user-preference state management for Angular Material 3 apps — theming, accessibility (CVD/screen filters), typography, layout, and notification positioning, all reactive via Signals and fully independent of any UI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArthurJFMotter/Angular-Theming.git",
+    "directory": "angular-theming-app/projects/ng-material-preferences"
+  },
+  "bugs": {
+    "url": "https://github.com/ArthurJFMotter/Angular-Theming/issues"
+  },
+  "homepage": "https://github.com/ArthurJFMotter/Angular-Theming#readme",
+  "keywords": [
+    "angular",
+    "angular-material",
+    "material-3",
+    "theming",
+    "preferences",
+    "accessibility",
+    "design-tokens"
+  ],
   "peerDependencies": {
     "@angular/cdk": "^20.0.0",
     "@angular/common": "^20.0.0",
