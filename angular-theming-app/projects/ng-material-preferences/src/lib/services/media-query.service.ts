@@ -1,4 +1,4 @@
-import { Injectable, signal, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, signal, WritableSignal, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({ providedIn: 'root' })
@@ -14,22 +14,21 @@ export class MediaQueryService {
   }
 
   private initListeners(): void {
-    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    this.prefersDark.set(darkQuery.matches);
-    darkQuery.addEventListener('change', (e) =>
-      this.prefersDark.set(e.matches),
-    );
+    // Some DOM environments have a `window` but no `matchMedia` (jsdom before v29, which is
+    // Angular 21's default test environment, and some webviews). Keep the defaults (false)
+    // instead of throwing while the facade is being constructed.
+    if (typeof window.matchMedia !== 'function') {
+      return;
+    }
 
-    const contrastQuery = window.matchMedia('(prefers-contrast: more)');
-    this.prefersHighContrast.set(contrastQuery.matches);
-    contrastQuery.addEventListener('change', (e) =>
-      this.prefersHighContrast.set(e.matches),
-    );
+    this.track('(prefers-color-scheme: dark)', this.prefersDark);
+    this.track('(prefers-contrast: more)', this.prefersHighContrast);
+    this.track('(prefers-reduced-motion: reduce)', this.prefersReducedMotion);
+  }
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.prefersReducedMotion.set(motionQuery.matches);
-    motionQuery.addEventListener('change', (e) =>
-      this.prefersReducedMotion.set(e.matches),
-    );
+  private track(query: string, target: WritableSignal<boolean>): void {
+    const list = window.matchMedia(query);
+    target.set(list.matches);
+    list.addEventListener?.('change', (event) => target.set(event.matches));
   }
 }
