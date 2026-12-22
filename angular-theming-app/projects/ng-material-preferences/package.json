@@ -1,6 +1,6 @@
 {
   "name": "ng-material-preferences",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Headless, tree-shakeable user-preference state management for Angular Material 3 apps — theming, accessibility (CVD/screen filters), typography, layout, and notification positioning, all reactive via Signals and fully independent of any UI.",
   "license": "MIT",
   "repository": {
