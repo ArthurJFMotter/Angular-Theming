@@ -36,15 +36,26 @@ npm install ng-material-preferences
 
 | Package | Why |
 |---|---|
-| `@angular/core` | Signals, DI, `ENVIRONMENT_INITIALIZER` |
-| `@angular/common` | `DOCUMENT` injection |
+| `@angular/core` | Signals, DI, `DOCUMENT`, `ENVIRONMENT_INITIALIZER` |
+| `@angular/common` | `isPlatformBrowser` (SSR guard) and `DOCUMENT` injection |
 | `@angular/material` | Snackbar position types, `mat.theme()` SCSS mixin |
 | `@angular/cdk` | `OverlayContainer`, used to scope the motion kill-switch to overlay-attached components |
 | `@material/material-color-utilities` | M3 color science (HCT, tonal palettes, dynamic schemes) |
 
 npm 7+ installs peer dependencies automatically. Yarn, and npm with `--legacy-peer-deps`, do not: install them yourself, in particular `@material/material-color-utilities`, which the color domain imports at runtime.
 
-**Supported versions:** Angular, the CDK and Angular Material `^20.0.0`. The SCSS is checked against Material's own component tokens (see [Verifying the SCSS against Material](#verifying-the-scss-against-material)), so a Material release that renames a token is caught in CI instead of by a user.
+### Compatibility
+
+| `ng-material-preferences` | Angular, Angular Material and the CDK | Notes |
+|---|---|---|
+| 1.5.x | `^20.0.0 \|\| ^21.0.0 \|\| ^22.0.0` | Checked in CI with fresh apps on each major |
+| 1.4.x and earlier | `^20.0.0` | |
+
+Use Angular, Angular Material and the CDK from the same major. The library targets Material 3 (the `mat.theme()` mixin and the `--mat-sys-*` tokens).
+
+The package is compiled with Angular 20, which is the lowest version it supports. Angular supports a library only in apps on the same or a newer version than the one that built it, so Angular 20 is the floor.
+
+The compatibility check packs the library and builds and tests it in fresh Angular 20, 21 and 22 apps, on pull requests, every week and before releases. The SCSS is also checked against Material's own component tokens (see [Verifying the SCSS against Material](#verifying-the-scss-against-material)) for the Material version this repository builds with, so a Material release that renames a token is caught in CI instead of by a user.
 
 No Angular Material **components** are required by the library itself — it never imports `MatButtonModule`, `MatSelectModule`, etc. You only need those in your own UI, if you build one.
 

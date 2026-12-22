@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 *(Any new features, fixes, or breaking changes currently in development will be logged here).*
 
+## [1.5.0] - 2026-12-21
+
+### Added
+- Angular 21 and 22 support: the peer range for `@angular/cdk`, `@angular/common`, `@angular/core` and `@angular/material` is now `^20.0.0 || ^21.0.0 || ^22.0.0`.
+- A compatibility matrix (repository tooling, not shipped): CI packs the library and builds and tests it in fresh Angular 20, 21 and 22 apps, on pull requests, weekly and before releases.
+
+### Fixed
+- `PreferencesService` threw when `window.matchMedia` was unavailable (jsdom before v29, the default test environment of Angular 21's `ng test`, and some webviews). Since 1.4.0 the facade always instantiated `MediaQueryService`, so any test that created it failed in those environments. The service now keeps its defaults (`false`).
+
+### Notes for upgraders
+- The package is compiled with Angular 20 and requires Angular 20 or later. It links in apps on Angular 20, 21 and 22.
+
 ## [1.4.1] - 2026-12-10
 
 ### Fixed
